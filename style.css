@@ -23,6 +23,7 @@ body{
     width:100%;
     aspect-ratio:1092 / 728;
     isolation:isolate;
+    overflow:hidden;
 }
 
 #roomImage{
@@ -37,6 +38,13 @@ body{
     position:absolute;
     inset:0;
     pointer-events:none;
+}
+
+.scene-fill{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
 }
 
 .scene-effect{
@@ -56,6 +64,7 @@ body{
     --y:44.6%;
     --w:12.8205%;
     --h:14.4231%;
+    z-index:2;
     border-radius:20px;
     background:
     radial-gradient(
@@ -91,6 +100,7 @@ body{
     --y:44.0934%;
     --w:12.2711%;
     --h:15.7967%;
+    z-index:4;
     border-radius:2px;
     overflow:hidden;
     pointer-events:none;
@@ -179,5 +189,31 @@ body{
     --y:36.4011%;
     --w:10.989%;
     --h:24.7253%;
+    z-index:5;
     pointer-events:none;
+}
+
+#dustCanvas{
+    z-index:6;
+    opacity:.34;
+    mix-blend-mode:screen;
+}
+
+#vignetteLayer{
+    z-index:10;
+    background:
+        radial-gradient(
+            ellipse at 52% 47%,
+            transparent 0%,
+            transparent 58%,
+            rgba(0,0,0,.16) 78%,
+            rgba(0,0,0,.42) 100%
+        ),
+        linear-gradient(
+            to bottom,
+            rgba(0,0,0,.12) 0%,
+            transparent 20%,
+            transparent 76%,
+            rgba(0,0,0,.18) 100%
+        );
 }

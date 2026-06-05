@@ -1,30 +1,42 @@
-const canvas = document.getElementById("smokeCanvas");
-const ctx = canvas.getContext("2d");
+const scene = document.getElementById("scene");
+const smokeCanvas = document.getElementById("smokeCanvas");
+const smokeCtx = smokeCanvas.getContext("2d");
+const dustCanvas = document.getElementById("dustCanvas");
+const dustCtx = dustCanvas.getContext("2d");
 
+const SCENE_WIDTH = 1092;
+const SCENE_HEIGHT = 728;
 const SMOKE_WIDTH = 120;
 const SMOKE_HEIGHT = 180;
 const MAX_DPR = 2;
+const MAX_DUST_DPR = 1.5;
 
-const particles = [];
+const smokeParticles = [];
+const dustParticles = [];
 
-function resizeSmokeCanvas() {
+function resizeCanvas(canvas, ctx, logicalWidth, logicalHeight, maxDpr) {
     const rect = canvas.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
 
     canvas.width = Math.max(1, Math.round(rect.width * dpr));
     canvas.height = Math.max(1, Math.round(rect.height * dpr));
 
     ctx.setTransform(
-        (rect.width / SMOKE_WIDTH) * dpr,
+        (rect.width / logicalWidth) * dpr,
         0,
         0,
-        (rect.height / SMOKE_HEIGHT) * dpr,
+        (rect.height / logicalHeight) * dpr,
         0,
         0
     );
 }
 
-class Particle {
+function resizeEffects() {
+    resizeCanvas(smokeCanvas, smokeCtx, SMOKE_WIDTH, SMOKE_HEIGHT, MAX_DPR);
+    resizeCanvas(dustCanvas, dustCtx, SCENE_WIDTH, SCENE_HEIGHT, MAX_DUST_DPR);
+}
+
+class SmokeParticle {
 
     constructor() {
         this.reset();
@@ -70,7 +82,7 @@ class Particle {
     draw() {
 
         const gradient =
-            ctx.createRadialGradient(
+            smokeCtx.createRadialGradient(
                 this.x,
                 this.y,
                 0,
@@ -89,11 +101,11 @@ class Particle {
             "rgba(255,255,255,0)"
         );
 
-        ctx.beginPath();
+        smokeCtx.beginPath();
 
-        ctx.fillStyle = gradient;
+        smokeCtx.fillStyle = gradient;
 
-        ctx.arc(
+        smokeCtx.arc(
             this.x,
             this.y,
             this.size,
@@ -101,38 +113,122 @@ class Particle {
             Math.PI * 2
         );
 
-        ctx.fill();
+        smokeCtx.fill();
     }
 }
 
-for(let i = 0; i < 60; i++) {
-    particles.push(new Particle());
+class DustParticle {
+
+    constructor() {
+        this.reset(true);
+    }
+
+    reset(randomizeY = false) {
+        this.x = Math.random() * SCENE_WIDTH;
+        this.y = randomizeY
+            ? Math.random() * SCENE_HEIGHT
+            : SCENE_HEIGHT + Math.random() * 24;
+
+        this.size = Math.random() * 0.95 + 0.25;
+        this.speedX = (Math.random() - 0.5) * 0.035;
+        this.speedY = -(Math.random() * 0.025 + 0.012);
+        this.opacity = Math.random() * 0.035 + 0.012;
+        this.phase = Math.random() * Math.PI * 2;
+        this.depth = Math.random() * 0.7 + 0.55;
+    }
+
+    update(time) {
+        this.x +=
+            this.speedX +
+            Math.sin(time * 0.00012 + this.phase) * 0.018;
+
+        this.y += this.speedY;
+
+        if (
+            this.y < -8 ||
+            this.x < -12 ||
+            this.x > SCENE_WIDTH + 12
+        ) {
+            this.reset();
+        }
+    }
+
+    draw(time) {
+        const lampLight = getLightInfluence(this.x, this.y, 520, 370, 420);
+        const monitorLight = getLightInfluence(this.x, this.y, 650, 355, 300);
+        const visibility = 0.28 + Math.max(lampLight, monitorLight * 0.75) * 0.72;
+        const pulse = 0.78 + Math.sin(time * 0.001 + this.phase) * 0.22;
+        const alpha = this.opacity * visibility * pulse;
+
+        dustCtx.beginPath();
+        dustCtx.fillStyle = `rgba(235,244,230,${alpha})`;
+        dustCtx.arc(
+            this.x,
+            this.y,
+            this.size * this.depth,
+            0,
+            Math.PI * 2
+        );
+        dustCtx.fill();
+    }
 }
 
-resizeSmokeCanvas();
+function getLightInfluence(x, y, lightX, lightY, radius) {
+    const distance = Math.hypot(x - lightX, y - lightY);
 
-const smokeResizeObserver = new ResizeObserver(resizeSmokeCanvas);
-smokeResizeObserver.observe(canvas);
+    return Math.max(0, 1 - distance / radius);
+}
 
-function animate() {
-
-    ctx.clearRect(
+function drawSmoke() {
+    smokeCtx.clearRect(
         0,
         0,
         SMOKE_WIDTH,
         SMOKE_HEIGHT
     );
 
-    particles.forEach(particle => {
+    smokeParticles.forEach(particle => {
         particle.update();
         particle.draw();
     });
+}
+
+function drawDust(time) {
+    dustCtx.clearRect(
+        0,
+        0,
+        SCENE_WIDTH,
+        SCENE_HEIGHT
+    );
+
+    dustParticles.forEach(particle => {
+        particle.update(time);
+        particle.draw(time);
+    });
+}
+
+for(let i = 0; i < 60; i++) {
+    smokeParticles.push(new SmokeParticle());
+}
+
+for(let i = 0; i < 70; i++) {
+    dustParticles.push(new DustParticle());
+}
+
+resizeEffects();
+
+if ("ResizeObserver" in window) {
+    const effectsResizeObserver = new ResizeObserver(resizeEffects);
+    effectsResizeObserver.observe(scene);
+} else {
+    window.addEventListener("resize", resizeEffects);
+}
+
+function animate(time = 0) {
+    drawSmoke();
+    drawDust(time);
 
     requestAnimationFrame(animate);
 }
 
 animate();
-
-
-
-
