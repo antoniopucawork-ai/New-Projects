@@ -5,78 +5,58 @@
 }
 
 body{
-
     margin:0;
-
-    min-height:100vh;
-
+    min-height:100svh;
     display:flex;
-
     justify-content:center;
-
     align-items:center;
-
     background:#000;
-
 }
 
 #room{
-
     position:relative;
-
-    width:min(95vw, 1300px);
-
+    width:min(95vw, 1092px);
 }
 
 #scene{
     position:relative;
-
     width:100%;
-    max-width:1092px;
-
     aspect-ratio:1092 / 728;
+    isolation:isolate;
 }
 
 #roomImage{
-
     display:block;
-
     width:100%;
-
-    height:auto;
-
+    height:100%;
+    object-fit:cover;
 }
 
 
 #effects{
     position:absolute;
     inset:0;
-
     pointer-events:none;
 }
-#effects{
+
+.scene-effect{
     position:absolute;
-    inset:0;
-
-    
-
-    pointer-events:none;
+    left:var(--x);
+    top:var(--y);
+    width:var(--w);
+    height:var(--h);
 }
-#monitorGlow{
-    position:absolute;
 
-    left:57.2%;
-
-    top:44.6%;
-
-       width:140px;
-
-    height:105px;
-
+.scene-effect--centered{
     transform:translate(-50%, -50%);
+}
 
+#monitorGlow{
+    --x:57.2%;
+    --y:44.6%;
+    --w:12.8205%;
+    --h:14.4231%;
     border-radius:20px;
-
     background:
     radial-gradient(
         ellipse at center,
@@ -86,7 +66,6 @@ body{
     );
 
     filter:blur(18px);
-
     animation:monitorBreathing 4s ease-in-out infinite;
 }
 
@@ -108,21 +87,13 @@ body{
 
        
 #crtScreen{
-    position:absolute;
-
-    left:653px;
-    top:321px;
-
-    width:134px;
-    height:115px;
-
-    transform:translate(-50%, -50%);
-
+    --x:59.7985%;
+    --y:44.0934%;
+    --w:12.2711%;
+    --h:15.7967%;
     border-radius:2px;
     overflow:hidden;
-
     pointer-events:none;
-
     animation:
         crtFlicker .12s infinite,
         crtPulse 4s ease-in-out infinite;
@@ -204,13 +175,9 @@ body{
 
 }
 #smokeCanvas{
-    position:absolute;
-
-    left:829px;
-    top:265px;
-
-    width:120px;
-    height:180px;
-
+    --x:75.9158%;
+    --y:36.4011%;
+    --w:10.989%;
+    --h:24.7253%;
     pointer-events:none;
 }

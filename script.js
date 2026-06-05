@@ -1,10 +1,28 @@
 const canvas = document.getElementById("smokeCanvas");
 const ctx = canvas.getContext("2d");
 
-canvas.width = 120;
-canvas.height = 180;
+const SMOKE_WIDTH = 120;
+const SMOKE_HEIGHT = 180;
+const MAX_DPR = 2;
 
 const particles = [];
+
+function resizeSmokeCanvas() {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+    canvas.width = Math.max(1, Math.round(rect.width * dpr));
+    canvas.height = Math.max(1, Math.round(rect.height * dpr));
+
+    ctx.setTransform(
+        (rect.width / SMOKE_WIDTH) * dpr,
+        0,
+        0,
+        (rect.height / SMOKE_HEIGHT) * dpr,
+        0,
+        0
+    );
+}
 
 class Particle {
 
@@ -14,8 +32,8 @@ class Particle {
 
     reset() {
 
-        this.x = canvas.width / 2;
-        this.y = canvas.height - 15;
+        this.x = SMOKE_WIDTH / 2;
+        this.y = SMOKE_HEIGHT - 15;
 
         this.size = Math.random() * 10 + 8;
 
@@ -91,13 +109,18 @@ for(let i = 0; i < 60; i++) {
     particles.push(new Particle());
 }
 
+resizeSmokeCanvas();
+
+const smokeResizeObserver = new ResizeObserver(resizeSmokeCanvas);
+smokeResizeObserver.observe(canvas);
+
 function animate() {
 
     ctx.clearRect(
         0,
         0,
-        canvas.width,
-        canvas.height
+        SMOKE_WIDTH,
+        SMOKE_HEIGHT
     );
 
     particles.forEach(particle => {
@@ -109,7 +132,6 @@ function animate() {
 }
 
 animate();
-
 
 
 
