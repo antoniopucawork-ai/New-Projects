@@ -1,0 +1,216 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+
+    margin:0;
+
+    min-height:100vh;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    background:#000;
+
+}
+
+#room{
+
+    position:relative;
+
+    width:min(95vw, 1300px);
+
+}
+
+#scene{
+    position:relative;
+
+    width:100%;
+    max-width:1092px;
+
+    aspect-ratio:1092 / 728;
+}
+
+#roomImage{
+
+    display:block;
+
+    width:100%;
+
+    height:auto;
+
+}
+
+
+#effects{
+    position:absolute;
+    inset:0;
+
+    pointer-events:none;
+}
+#effects{
+    position:absolute;
+    inset:0;
+
+    
+
+    pointer-events:none;
+}
+#monitorGlow{
+    position:absolute;
+
+    left:57.2%;
+
+    top:44.6%;
+
+       width:140px;
+
+    height:105px;
+
+    transform:translate(-50%, -50%);
+
+    border-radius:20px;
+
+    background:
+    radial-gradient(
+        ellipse at center,
+        rgba(0,255,120,.30) 0%,
+        rgba(0,255,120,.12) 60%,
+        transparent 100%
+    );
+
+    filter:blur(18px);
+
+    animation:monitorBreathing 4s ease-in-out infinite;
+}
+
+@keyframes monitorBreathing{
+
+    0%{
+        opacity:.6;
+    }
+
+    50%{
+        opacity:1;
+    }
+
+    100%{
+        opacity:.6;
+    }
+
+}
+
+       
+#crtScreen{
+    position:absolute;
+
+    left:653px;
+    top:321px;
+
+    width:134px;
+    height:115px;
+
+    transform:translate(-50%, -50%);
+
+    border-radius:2px;
+    overflow:hidden;
+
+    pointer-events:none;
+
+    animation:
+        crtFlicker .12s infinite,
+        crtPulse 4s ease-in-out infinite;
+}
+#crtScreen::before{
+    content:"";
+    position:absolute;
+    inset:0;
+
+    background:
+    repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,.08) 0px,
+        rgba(255,255,255,.08) 1px,
+        transparent 2px,
+        transparent 4px
+    );
+
+    z-index:2;
+}
+
+#crtScreen::after{
+    content:"";
+    position:absolute;
+    inset:0;
+
+    background:
+    radial-gradient(
+        ellipse at center,
+        transparent 45%,
+        rgba(0,0,0,.12) 100%
+    );
+
+    z-index:3;
+}
+
+@keyframes crtFlicker{
+
+    0%{
+        opacity:1;
+    }
+
+    50%{
+        opacity:.97;
+    }
+
+    100%{
+        opacity:1;
+    }
+}
+@keyframes crtPulse{
+
+    0%,100%{
+
+        filter:brightness(1);
+
+    }
+
+    50%{
+
+        filter:brightness(1.08);
+
+    }
+
+}
+#startText{
+    animation:startBlink 1.2s infinite;
+}
+
+@keyframes startBlink{
+
+    0%,45%{
+        opacity:1;
+    }
+
+    50%,100%{
+        opacity:.25;
+    }
+
+}
+#smokeCanvas{
+    position:absolute;
+
+    left:829px;
+    top:265px;
+
+    width:120px;
+    height:180px;
+
+    pointer-events:none;
+}
